@@ -339,7 +339,8 @@ test("map cap: a NEW key at 10,000 entries gets 429 WITHOUT Retry-After (no-stor
 });
 
 // --- Zod validation port (2026-11-05, Codex ruling 01a1ae31 step 4):
-// the handler validates with the pinned Zod v3.25.76 schema instead of
+// the handler validates with the pinned zod 4.6.7 schema (boundary
+// corpus-verified against the v3.25.76 T5 oracle) instead of
 // the former hand-written pattern. These cases pin the observed Zod
 // boundary for the forms where the two rules disagreed (see
 // scripts/waitlist-email-corpus.mjs, which runs the same corpus against
@@ -348,7 +349,7 @@ test("map cap: a NEW key at 10,000 entries gets 429 WITHOUT Retry-After (no-stor
 // domain labels the old pattern rejected. Quoted/unicode/IP-literal
 // forms are rejected by both rules and are pinned here as well. ---
 
-test("email-format boundary is Zod v3.25.76's .email(): exotic forms decided by the library", async () => {
+test("email-format boundary is zod 4.6.7's .email() (oracle-parity with v3.25.76): exotic forms decided by the library", async () => {
   const { handle, store } = makeHandler();
   // Admitted by Zod (each inserts one row); the old pinned pattern
   // rejected all four.

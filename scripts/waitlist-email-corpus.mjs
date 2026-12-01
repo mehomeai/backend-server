@@ -1,23 +1,27 @@
 // Email-boundary corpus runner for the waitlist Zod validation port
 // (Codex ruling 01a1ae31 step 4, 2026-11-05).
 //
-// Compares the T5 frozen-branch oracle schema against the ported W
-// schema on every case in waitlist-email-corpus.json. The oracle is the
-// expectation: any mismatch is a failure (exit 1). Both paths receive
-// the same input: the handler's normalization (trim, then lowercase, for
-// string emails) applied first, then safeParse({ email, consent: true })
-// against the identical schema shape (zod 3.25.76).
+// Compares the T5 frozen-reference oracle schema (zod 3.25.76)
+// against the ported W schema (zod 4.6.7) on every case in
+// waitlist-email-corpus.json. The oracle is the expectation: any
+// mismatch is a failure (exit 1). Both paths receive the same input:
+// the handler's normalization (trim, then lowercase, for string
+// emails) applied first, then safeParse({ email, consent: true })
+// against the identical schema shape.
 //
 // Usage:
 //   node scripts/waitlist-email-corpus.mjs [path-to-t5-waitlist.mjs]
 // The oracle path defaults to the frozen-reference worktree
-// /tmp/waitlist-t5-oracle/src/waitlist.mjs (branch waitlist-synthetic-t5
-// @ 7dfe91a, read-only). The W schema is imported from this repo's
-// src/waitlist/handler.mjs, so run from the port branch.
+// /tmp/waitlist-t5-oracle/src/waitlist.mjs (frozen T5 reference @
+// commit 7dfe91a; branch deleted after landing; read-only). The W
+// schema is imported from this repo's src/waitlist/handler.mjs, so
+// run from main (or any checkout containing the ported handler).
 //
-// The T5 worktree needs `zod` resolvable from its own location; a
-// node_modules symlink to this repo's node_modules is sufficient
-// (zod 3.25.76 is a dependency of this repo after the port).
+// The T5 worktree needs its own `zod` 3.25.76 resolvable from its
+// own location; this repo depends on zod 4.6.7, so a node_modules
+// symlink to this repo's node_modules no longer suffices for the
+// oracle — give the oracle worktree a zod 3.25.76 install of its
+// own.
 
 import { readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
