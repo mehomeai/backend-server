@@ -457,3 +457,14 @@ repository owner's explicit approval on 2026-11-06.
   any Zod collection (array) schema is introduced anywhere in this
   repository, and removed when zod is upgraded to a patched release line
   (>= 4.6.6) or the dependency is dropped.
+- **Removal (2026-12-01):** zod upgraded 3.25.76 → 4.6.7 (PR #9) under
+  Codex amended ruling 01a23391, after renewed parity evaluation passed
+  (full suite 99/99, 39-case email corpus 39/39 against the 3.25.76
+  oracle, 51 waitlist tests pinning the 29 reference behaviors). The
+  `allow-ghsas: GHSA-mrhx-c7xc-m3w5` entry was removed from
+  `.github/workflows/dependency-review.yml` in the same change;
+  `fail-on-severity: high` is unchanged and dependency review passes
+  with no GHSA exception. The endpoint remains disabled
+  (`ME_WAITLIST_ENABLED` unset); PostgreSQL and differential
+  verification remain pending. The schema remains array-free; adding a
+  Zod collection schema still requires a new ruling.
