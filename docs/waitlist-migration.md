@@ -2,8 +2,9 @@
 
 Status of everything in this document: **implemented, synthetic verification
 only** — never complete, never production-ready. This file is the scope and
-evidence record for the synthetic waitlist implementation on branch
-`feat/waitlist-synthetic`, authorized by the Codex ruling of 2026-11-05
+evidence record for the synthetic waitlist implementation, merged to
+main via PR #6 (merge commit 4e5b369; branch `feat/waitlist-synthetic`
+deleted after landing), authorized by the Codex ruling of 2026-11-05
 ("ACCEPT WITH CHANGES", session 01a1ae11; full text:
 `CODEX-RULING-WAITLIST-SYNTHETIC-2026-11-05.md` in the integration records).
 Migration-plan step 1 (PostgreSQL availability) remains **BLOCKED**; see
@@ -165,12 +166,15 @@ named:
   environment-variable or config key name for the flag appears in any
   evidence source. The name in use (`ME_WAITLIST_ENABLED`) is a decision
   of this port, NOT evidence, and must never be cited as source behavior.
-- **Email-format acceptance boundary: library-defined (Zod v3.25.76),
-  ported 2026-11-05.** The schema uses Zod v3's built-in `.email()`
-  check with no custom regex (workspace pins `zod: ^3.25.76`); which
-  exotic addresses pass is library-defined, not an evidenced literal.
-  The port now uses the same pinned Zod version and schema shape as the
-  source, so the boundary is the library's, not a hand-written rule
+- **Email-format acceptance boundary: library-defined (Zod 4.6.7),
+  ported 2026-11-05.** The schema uses Zod's built-in `.email()`
+  check with no custom regex (this repo pins `zod` exactly `4.6.7`);
+  which exotic addresses pass is library-defined, not an evidenced
+  literal. The port uses the same schema shape as the source but a
+  newer Zod line than the source's 3.25.76 pin; parity with the
+  3.25.76 boundary is corpus-proven (39/39 against the frozen T5
+  oracle), not same-version, so the boundary is the library's, not a
+  hand-written rule
   (see "W3/W4 implementation record": the W3 pinned-regex decision was
   superseded by the Zod port per Codex ruling 01a1ae31 step 4, and the
   email-boundary corpus in `scripts/waitlist-email-corpus.mjs` pins the
@@ -239,14 +243,15 @@ behavior and none of it may be cited as such.
   part, dot-separated domain labels, alphabetic TLD ≥ 2) and no
   dependency was added. That decision is superseded: the handler now
   validates with the generated source schema itself
-  (`JoinMeWaitlistBody`, `zod` 3.25.76, same shape as the frozen T5
+  (`JoinMeWaitlistBody`, `zod` 4.6.7, same shape as the frozen T5
   reference), so the `.email()` acceptance boundary — including exotic
   forms — is the pinned library's. The boundary is pinned empirically
   by the email-boundary corpus (`scripts/waitlist-email-corpus.mjs`,
   run against the T5 oracle) and by the Zod-boundary handler test.
-  Parity with Zod's library-defined acceptance is therefore claimed
-  only for the pinned version (3.25.76); a Zod upgrade re-opens the
-  corpus.
+  Parity with Zod's library-defined acceptance was first claimed only
+  for the then-pinned version (3.25.76); the Zod upgrade to 4.6.7
+  (PR #9) re-opened the corpus, which re-ran 39/39 against the
+  3.25.76 oracle, so parity is re-established for 4.6.7.
 - **Body parsing:** the route reuses backend-server's existing
   `readJsonBody`, so malformed JSON, non-object bodies, wrong content
   type, and oversize bodies keep this server's existing 400/415/413
@@ -427,6 +432,12 @@ decisions, and the remaining original migration gates.
 
 Recorded 2026-11-06, per Codex ruling 01a1aecc (route (d)) and the
 repository owner's explicit approval on 2026-11-06.
+
+> **Superseded 2026-12-01:** this dated record is kept as history.
+> The exception was removed in PR #9 (see the "Removal (2026-12-01)"
+> record at the end of this section): `zod` is now pinned exactly
+> `4.6.7`, the `allow-ghsas` entry is gone, and
+> `fail-on-severity: high` is kept.
 
 - **Advisory:** GHSA-mrhx-c7xc-m3w5 / CVE-2023-54404, high severity —
   "Zod can exhaust memory while validating oversized constrained

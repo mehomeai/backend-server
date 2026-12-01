@@ -44,14 +44,16 @@
 //
 // Validation implementation (Zod port, Codex ruling 01a1ae31 step 4,
 // 2026-11-05): the schema rules are the generated source schema
-// (lib/api-zod/src/generated/api.ts:16-20), implemented with the same Zod
-// major version the source pins (zod 3.25.76), so the `.email()`
+// (lib/api-zod/src/generated/api.ts:16-20), implemented with zod 4.6.7
+// (exact pin; the source pins zod 3.25.76), so the `.email()`
 // acceptance boundary — including exotic address forms — is the
-// library-defined one, exactly as in the source and in the frozen T5
-// reference (branch waitlist-synthetic-t5 @ 7dfe91a). This supersedes the
-// W3 pinned-regex decision: the hand-written pattern is gone, and exotic
-// parity is now claimed only insofar as both sides use the same pinned
-// Zod version and the same schema shape. The schema is exported so the
+// library-defined one, with parity against the source and the frozen
+// T5 reference (frozen T5 reference @ commit 7dfe91a; branch deleted
+// after landing) proven by the email-boundary corpus (39/39 against
+// the 3.25.76 oracle). This supersedes the W3 pinned-regex decision:
+// the hand-written pattern is gone, and exotic parity is claimed on
+// the corpus evidence and the same schema shape, not on a shared
+// Zod version. The schema is exported so the
 // email-boundary corpus (scripts/waitlist-email-corpus.mjs) can run the
 // ported path against the T5 oracle.
 //
@@ -90,9 +92,11 @@ const WEBSITE_MAX_LENGTH = 200;
 
 // The evidenced request schema (source lib/api-zod/src/generated/api.ts,
 // Orval output from lib/api-spec/openapi.yaml; same shape as the frozen
-// T5 reference): email is a Zod v3 email, max 254 chars; consent must be
-// exactly `true`; website (honeypot) is an optional string of at most 200
-// chars. Unknown keys are stripped (Zod default), as in the source.
+// T5 reference): email is a Zod email (v4.6.7, z.string().email()
+// compat API; boundary corpus-verified against the v3.25.76 oracle),
+// max 254 chars; consent must be exactly `true`; website (honeypot)
+// is an optional string of at most 200 chars. Unknown keys are
+// stripped (Zod default), as in the source.
 export const JoinMeWaitlistBody = z.object({
   email: z.string().email().max(EMAIL_MAX_LENGTH),
   consent: z.literal(true),
